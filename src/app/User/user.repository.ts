@@ -1,0 +1,18 @@
+import { IUser } from "../../interface/user.interface.js";
+import { User } from "../User/user.model.js";
+
+export async function createUser(data: IUser) {
+  return User.create(data);
+}
+
+export async function checkUserExists(email: string) {
+  return User.findOne({ email });
+}
+
+export async function getUserById(id: string) {
+  return User.findOne(
+    { _id: id },
+    {},
+    { lean: true }
+  );
+}
