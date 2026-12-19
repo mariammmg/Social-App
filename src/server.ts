@@ -2,12 +2,14 @@ import express, { Request, Response, NextFunction } from "express";
 import "./common/db/connection.js";
 import { authRouter } from "./app/auth/auth.controller.js";
 import { AppError } from "./common/error/error.js";
+import { userRouter } from "./app/User/user.controller.js";
 
 const app = express();
 
 app.use(express.json());
 
 app.use("/api/auth", authRouter);
+app.use("/api/user", userRouter);
 
 app.use(
   (error: AppError, req: Request, res: Response, next: NextFunction) => {

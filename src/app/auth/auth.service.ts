@@ -55,14 +55,14 @@ export class AuthService {
       toSeconds(15, "m")
     );
 
-    await sendMail(
+    /*await sendMail(
       data.email,
       "Verify your account",
       `
         <h1>Verify your account</h1>
         <p>Your account verification code is: ${code}</p>
       `
-    );
+    );*/
 
     return rest;
   }
@@ -82,20 +82,76 @@ export class AuthService {
     if (!isPasswordMatch) {
       throw new AppError("Invalid password", 401);
     }
+    const accessToken = jwt.sign(
+    {
+      sub: user._id,
+      userName: user.userName
+    },
+    process.env.SECRET_KEY!,
+    {
+      expiresIn: "1h"
+    }
+  );
 
-    const token = jwt.sign(
-      {
-        sub: user._id,
-        userName: user.userName
-      },
-      process.env.SECRET_KEY!,
-      {
-        expiresIn: "1d"
-      }
-    );
+  const refreshToken = jwt.sign(
+    {
+      sub: user._id,
+      userName: user.userName
+    },
+    process.env.REFRESH_TOKEN_SECRET!,
+    {
+      expiresIn: "1d"
+    }
+  );
 
-    return token;
+  await cache.set(
+    `REFRESH_TOKEN:${refreshToken}`,
+    refreshToken,
+    toSeconds(1, "d")
+  );
+
+  return {
+    accessToken,
+    refreshToken
+  };
+    
   }
+  async refresh(token: string) {
+  const payload = jwt.verify(
+    token,
+    process.env.REFRESH_TOKEN_SECRET!
+  ) as jwt.JwtPayload;
+
+  const cachedToken = await cache.get(`REFRESH_TOKEN:${token}`);
+ // console.log(cachedToken)
+  
+  if (!cachedToken) {
+    throw new AppError("Please log in again", 401);
+  }
+
+  const accessToken = jwt.sign(
+    { sub: payload.sub, userName: payload.userName },
+    process.env.SECRET_KEY!,
+    { expiresIn: "1h" }
+  );
+
+  const newRefreshToken = jwt.sign(
+    { sub: payload.sub, userName: payload.userName },
+    process.env.REFRESH_TOKEN_SECRET!,
+    { expiresIn: "1d" }
+  );
+  await cache.set(
+    `REFRESH_TOKEN:${newRefreshToken}`,
+    newRefreshToken,
+    toSeconds(1, "d")
+  );
+  await cache.deleteKey(`REFRESH_TOKEN:${token}`);
+
+  return {
+    accessToken,
+    refreshToken: newRefreshToken
+  };
+}
 }
 
 export const authService = new AuthService();

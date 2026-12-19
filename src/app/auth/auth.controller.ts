@@ -26,12 +26,35 @@ authRouter.post(
   "/login",validationMiddleware(loginDto),
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const token = await authService.login(req.body);
+      const { accessToken, refreshToken } = await authService.login(req.body);
 
       res.status(200).json({
-        message: "Login successful",
+        message: "Login successfully",
         success: true,
-        token
+        data: {
+          accessToken,
+          refreshToken
+        }})}
+    catch (error) {
+      next(error);
+    }
+  }
+);
+authRouter.post(
+  "/refresh",
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { token } = req.body;
+
+      const { accessToken, refreshToken } = await authService.refresh(token);
+
+      res.status(200).json({
+        message: "OK",
+        success: true,
+        data: {
+          accessToken,
+          refreshToken
+        }
       });
     } catch (error) {
       next(error);
