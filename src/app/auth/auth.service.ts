@@ -55,14 +55,14 @@ export class AuthService {
       toSeconds(15, "m")
     );
 
-    /*await sendMail(
+    await sendMail(
       data.email,
       "Verify your account",
       `
         <h1>Verify your account</h1>
         <p>Your account verification code is: ${code}</p>
       `
-    );*/
+    );
 
     return rest;
   }
