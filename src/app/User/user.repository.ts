@@ -16,3 +16,14 @@ export async function getUserById(id: string) {
     { lean: true }
   );
 }
+
+export async function updateUserData(
+  userId: string,
+  data: Partial<IUser>
+) {
+  return await User.findOneAndUpdate(
+    { _id: userId },
+    { $set: data },
+    {returnDocument:"after"}
+  );
+}

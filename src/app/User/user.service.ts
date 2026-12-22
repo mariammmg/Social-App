@@ -1,9 +1,12 @@
+import S3Cloud from "../../common/cloud/s3.cloud.js";
 import {AppError} from "../../common/error/error.js";
+import * as userRepo from"../User/user.repository.js";
 
 
 
 import * as friendlistRepo from "../User/friendlist.repository.js";
 import * as requestlistRepo from "../User/requestlist.repository.js";
+import { User } from "./user.model.js";
 export class UserService {
   async sendFriendRequest(senderId: string, receiverId: string) {
     const requestExist = await requestlistRepo.getRequest({
@@ -91,6 +94,25 @@ export class UserService {
       _id: friendRequestId
     });
   }
+
+async uploadProfilePicture(userId: string, file: Express.Multer.File) {
+  const user = await userRepo.getUserById(userId);
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  if (user.profilePicturePath) {
+    await S3Cloud.deleteFile(user.profilePicturePath);
+  }
+
+  const result = await S3Cloud.uploadFile(file, "profile-pictures");
+  return await userRepo.updateUserData(userId, {
+    profilePicturePath: result
+  });
+  
+}
+
 }
 
 export const userService = new UserService();

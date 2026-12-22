@@ -7,7 +7,8 @@ import { IUser, Gender } from "../../interface/user.interface.js";
 import {
   checkUserExists,
   createUser,
-  getUserById
+  getUserById,
+  updateUserData
 } from "../User/user.repository.js";
 
 import { AppError } from "../../common/error/error.js";
@@ -151,6 +152,33 @@ export class AuthService {
     accessToken,
     refreshToken: newRefreshToken
   };
+}
+ async  verifyAccount(code: string, email: string) {
+  const user = await checkUserExists(email);
+
+  if (!user) {
+    throw new AppError("User not found", 404);
+  }
+
+  const cachedCode = await cache.get(`OTP:${email}`);
+
+  if (!cachedCode) {
+    throw new AppError("Invalid code or expired code", 400);
+  }
+
+  if (cachedCode !== code) {
+    throw new AppError("Invalid code", 400);
+  }
+
+  const updatedUser = await updateUserData(
+    user._id.toString(),
+    { isVerified: true }
+    
+  );
+
+  await cache.deleteKey(`OTP:${email}`);
+
+  return updatedUser;
 }
 }
 
