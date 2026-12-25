@@ -3,13 +3,8 @@ import { randomInt } from "crypto";
 import jwt from "jsonwebtoken";
 
 import { IUser, Gender } from "../../interface/user.interface.js";
+import {userrepository} from "../User/user.repository.js"
 
-import {
-  checkUserExists,
-  createUser,
-  getUserById,
-  updateUserData
-} from "../User/user.repository.js";
 
 import { AppError } from "../../common/error/error.js";
 import * as cache from "../../common/cache/redis.js";
@@ -30,7 +25,7 @@ interface LoginDTO {
 
 export class AuthService {
   async register(data: RegisterDTO) {
-    const user = await checkUserExists(data.email);
+    const user = await userrepository.getOne({email:data.email});
 
     if (user) {
       throw new AppError("User already exists", 404);
@@ -38,9 +33,9 @@ export class AuthService {
 
     data.password = await bcrypt.hash(data.password, 10);
 
-    const newUser = await createUser(data as IUser);
+    const newUser = await userrepository.create(data as IUser);
 
-    const userData = await getUserById(newUser._id.toString());
+    const userData = await userrepository.getOne({_id:newUser._id});
 
     if (!userData) {
       throw new AppError("User not found", 404);
@@ -69,7 +64,7 @@ export class AuthService {
   }
 
   async login(data: LoginDTO) {
-    const user = await checkUserExists(data.email);
+    const user = await userrepository.getOne({email:data.email});
 
     if (!user) {
       throw new AppError("User not found", 404);
@@ -154,7 +149,7 @@ export class AuthService {
   };
 }
  async  verifyAccount(code: string, email: string) {
-  const user = await checkUserExists(email);
+  const user = await userrepository.getOne({email});;
 
   if (!user) {
     throw new AppError("User not found", 404);
@@ -170,8 +165,8 @@ export class AuthService {
     throw new AppError("Invalid code", 400);
   }
 
-  const updatedUser = await updateUserData(
-    user._id.toString(),
+  const updatedUser = await userrepository.updateOne(
+    {_id:user._id},
     { isVerified: true }
     
   );

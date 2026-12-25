@@ -5,6 +5,7 @@ import { uploadFile } from "../../common/multer/multer.js";
 import { toBytes } from "../../common/multer/multer.js";
 import { fileValidation } from "../../middleware/filevalidation.middleware.js"
 
+
 export const postRouter = Router();
 
 postRouter.post(
@@ -15,6 +16,7 @@ postRouter.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
         const userId = (req as AuthRequest).user!.sub!;
+        console.log(req.file)
       await postService.createPost(req.body,userId,req.file);
 
       res.status(201).json({
@@ -84,6 +86,28 @@ postRouter.patch(
 
       res.status(200).json({
         message: "Post updated successfully",
+        success: true
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+postRouter.post(
+  "/add-reaction",
+  authGuard,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { postId, reactionType } = req.body;
+
+      await postService.addReaction(
+        postId as string,
+        (req as AuthRequest).user!.sub!,
+        reactionType
+      );
+
+      res.status(200).json({
+        message: "Reaction processed successfully",
         success: true
       });
     } catch (error) {

@@ -1,6 +1,7 @@
 import { IUser } from "../../interface/user.interface.js";
-import { User } from "../User/user.model.js";
 
+
+/*
 export async function createUser(data: IUser) {
   return User.create(data);
 }
@@ -26,4 +27,15 @@ export async function updateUserData(
     { $set: data },
     {returnDocument:"after"}
   );
+}*/
+import { AbstractRepository } from "../../common/utils/abstract.repository.js";
+import {User} from "../User/user.model.js";
+
+
+class userRepository extends AbstractRepository<IUser> {
+  constructor() {
+    super(User);
+  }
 }
+
+export const userrepository = new userRepository();

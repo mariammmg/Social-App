@@ -1,8 +1,9 @@
+import { AbstractRepository } from "../../common/utils/abstract.repository.js";
 import { IPost, UpdatePostDTO } from "../../interface/post.interface.js";
 import { Post } from "./post.model.js";
 
-import {QueryFilter } from "mongoose";
-
+import {QueryFilter, UpdateQuery } from "mongoose";
+/*
 
 export async function createPost(data: IPost) {
   return Post.create(data);
@@ -24,4 +25,23 @@ export async function updateOne(
   return Post.findOneAndUpdate(filter,{...data,media}, {
     returnDocument: "after"
   });
+}*/
+
+
+export class PostRepository extends AbstractRepository<IPost> {
+  constructor() {
+    super(Post);
+  }
+
+  override async updateOne(
+    filter: QueryFilter<IPost>,
+    data: UpdateQuery<IPost>,
+    media?: string
+  ) {
+    return super.updateOne(filter, {
+      ...data,
+      media
+    });
+  }
 }
+export const postRepo = new PostRepository();
