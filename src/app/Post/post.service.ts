@@ -5,6 +5,10 @@ import S3Cloud from "../../common/cloud/s3.cloud.js";
 import { ReactionType } from "../Reaction/reaction.model.js";
 import { reactionRepo } from "../Reaction/reaction.repository.js";
 import {postRepo} from "./post.repository.js"
+import { friendlistRepo } from "../User/friendlist.repository.js";
+import * as cache from "../../common/cache/redis.js";
+import { IFriendList } from "../User/friendlist.model.js";
+import { toSeconds } from "../../common/utils/index.js";
 
 interface CreatePostDTO {
   text: string;
@@ -125,6 +129,56 @@ export class PostService {
       { reaction: reactionType }
     );
   }
+}
+async getAllPosts(
+  userId: string,
+  limit: number,
+  skip: number
+) {
+  const key = `friends:${userId}`;
+
+  let friendsCached = await cache.getMembers(key);
+
+
+  if (friendsCached.length==0) {
+    const friends = await friendlistRepo.getAll({
+  friends: { $in: [userId] }
+});
+ 
+    const friendsIds: string[] = [];
+
+    friends.map((friend) => {
+      const user1 = friend.friends[0].toString();
+      const user2 = friend.friends[1].toString();
+
+      if (user1 !== userId) {
+        friendsIds.push(user1);
+      } else {
+        friendsIds.push(user2);
+      }
+    });
+
+    friendsCached = friendsIds;
+
+    await cache.addMembers(key, friendsIds);
+    await cache.setExpiry(key, toSeconds(1,"d"));
+  }
+
+  return await postRepo.getAll(
+    {
+      author: { $in: friendsCached }
+    },
+    {
+      text: 1,
+      likesCount: 1,
+      commentsCount: 1
+    },
+    {
+      limit,
+      skip,
+      sort: { createdAt: -1 }
+    }
+  );
 }
   
 }

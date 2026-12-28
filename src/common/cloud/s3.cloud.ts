@@ -3,6 +3,8 @@ import {
   PutObjectCommand,
   DeleteObjectCommand
 } from "@aws-sdk/client-s3";
+import { Express } from "express";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 
 const client = new S3Client({
@@ -38,9 +40,28 @@ async function deleteFile(key: string) {
   return await client.send(command);
 }
 
+
+export async function generatePresignedUrl(
+  file: Partial<Express.Multer.File>,
+  folderName: string
+) {
+  const command = new PutObjectCommand({
+    Bucket: process.env.AWS_BUCKET_NAME,
+    Key: `${folderName}/${file.originalname}`,
+    ContentType: file.mimetype
+  });
+
+  return await getSignedUrl(client, command, {
+    expiresIn: 60
+  });
+}
+
 const S3Cloud = {
   uploadFile,
-  deleteFile
+  deleteFile,
+  generatePresignedUrl
 };
 
 export default S3Cloud;
+
+

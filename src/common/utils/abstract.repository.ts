@@ -1,4 +1,4 @@
-import { Model, QueryFilter, UpdateQuery } from "mongoose";
+import { Model, ProjectionType, QueryFilter, QueryOptions, UpdateQuery } from "mongoose";
 
 export abstract class AbstractRepository<T> {
   constructor(
@@ -25,4 +25,11 @@ export abstract class AbstractRepository<T> {
       returnDocument: "after"
     });
   }
+  async getAll(
+  filter: QueryFilter<T> ,
+  projection?: ProjectionType<T>,
+  options?: QueryOptions<T>
+) {
+  return this.model.find(filter, projection, options);
+}
 }

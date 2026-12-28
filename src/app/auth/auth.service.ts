@@ -78,6 +78,9 @@ export class AuthService {
     if (!isPasswordMatch) {
       throw new AppError("Invalid password", 401);
     }
+    if(!user.isVerified){
+      throw new AppError("please verify your account", 401);
+    }
     const accessToken = jwt.sign(
     {
       sub: user._id,

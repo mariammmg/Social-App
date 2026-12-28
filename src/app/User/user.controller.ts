@@ -88,26 +88,23 @@ userRouter.post(
   }
 );
 
-userRouter.patch(
-  "/profile-picture",
+userRouter.post(
+  "/upload-profile-picture",
   authGuard,
-  uploadFile("pp",toBytes(5,"mb")),
-  fileValidation,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      if(!req.file){
-        throw new AppError("file is required",404)
-      }
-      const userId = (req as AuthRequest).user!.sub!;
+      const { originalname, mimetype } = req.body;
 
-      const user = await userService.uploadProfilePicture(
-        userId,
-        req.file
+      const url = await userService.uploadProfilePicture(
+        (req as AuthRequest).user!.sub!,
+        originalname,
+        mimetype
       );
 
       res.status(200).json({
-        message: "Profile picture updated successfully",
-        user
+        message: "Profile picture presigned URL generated successfully",
+        success: true,
+        data: url
       });
     } catch (error) {
       next(error);

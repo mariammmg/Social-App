@@ -96,7 +96,7 @@ export class UserService {
     });
   }
 
-async uploadProfilePicture(userId: string, file: Express.Multer.File) {
+/*async uploadProfilePicture(userId: string, file: Express.Multer.File) {
   const user = await userrepository.getOne({_id:userId});
 
   if (!user) {
@@ -112,6 +112,21 @@ async uploadProfilePicture(userId: string, file: Express.Multer.File) {
     profilePicturePath: result
   });
   
+}*/
+async uploadProfilePicture(
+  userId: string,
+  originalname: string,
+  mimetype: string
+) {
+  const folderName = `users/${userId}`;
+
+  return await S3Cloud.generatePresignedUrl(
+    {
+      originalname,
+      mimetype
+    },
+    folderName
+  );
 }
 
 }

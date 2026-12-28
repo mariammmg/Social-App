@@ -7,7 +7,29 @@ import { fileValidation } from "../../middleware/filevalidation.middleware.js"
 
 
 export const postRouter = Router();
+postRouter.get(
+  "/get-all",
+  authGuard,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { limit, skip } = req.query;
 
+      const posts = await postService.getAllPosts(
+        (req as AuthRequest).user!.sub!,
+        Number(limit),
+        Number(skip)
+      );
+
+      res.status(200).json({
+        message: "Posts fetched successfully",
+        success: true,
+        data: posts
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
 postRouter.post(
   "/",
   authGuard,
@@ -115,3 +137,4 @@ postRouter.post(
     }
   }
 );
+

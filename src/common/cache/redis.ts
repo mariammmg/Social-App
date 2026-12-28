@@ -18,3 +18,14 @@ export async function get(key: string) {
 export async function deleteKey(key: string) {
   return client.del(key);
 }
+export async function getMembers(key: string) {
+  return  client.smembers(key);
+}
+
+export async function addMembers(key: string, members: string[]) {
+  return await client.sadd(key, members);
+}
+
+export async function setExpiry(key: string, seconds: number) {
+  return await client.expire(key, seconds);
+}
